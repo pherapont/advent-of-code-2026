@@ -1,8 +1,8 @@
-use std::fs;
+use std::{collections::HashMap, fs};
 
 const FILE_NAME: &str = "data/input.txt";
 
-#[derive(Copy, Clone, PartialEq)]
+#[derive(Copy, Clone, Eq, PartialEq, Hash, Debug)]
 enum Points {
     R = 0,
     O = 1,
@@ -16,6 +16,11 @@ impl Points {
     fn step(current: &Points, next: &Points) -> i32 {
         let diff = (*next as i32 - *current as i32).rem_euclid(6);
         if diff == 0 { 6 } else { diff }
+    }
+    fn jump(current: &Points, prev: &Points) -> i32 {
+        let diff = (*current as i32 - *prev as i32) + 6;
+        println!("{diff}");
+        diff
     }
 }
 
@@ -37,13 +42,55 @@ impl TryFrom<u8> for Points {
 
 fn main() {
     let programm = fs::read_to_string(FILE_NAME).expect("Can't read file.");
-    let mut current = Points::R;
-    let mut res = 0;
+    // let res1 = cross_field(&programm);
+
+    let mut commads_hash: HashMap<Points, i32> = HashMap::new();
+    let command_map = vec![
+        Points::R,
+        Points::V,
+        Points::B,
+        Points::G,
+        Points::Y,
+        Points::O,
+    ];
+
     for point in programm.trim().bytes() {
         let next = Points::try_from(point)
             .unwrap_or_else(|_| panic!("Неизвестный символ в файле: {}", point as char));
-        res += Points::step(&current, &next);
-        current = next;
+        let command = commads_hash.entry(next).or_insert(0);
+        *command += 1;
     }
-    println!("{res}")
+
+    println!("{commads_hash:?}");
+
+    let mut res2 = 0;
+    let mut com_prev = Points::R;
+    for command in &command_map {
+        let num = commads_hash.get(command);
+        match num {
+            Some(num) => res2 += (num - 1) * 6,
+            None => continue,
+        }
+        if *command != Points::R {
+            res2 += Points::jump(command, &com_prev);
+        }
+
+        println!("Step: {command:?} -- res {res2}");
+
+        com_prev = *command;
+    }
+
+    println!("res2: {res2}");
 }
+
+// fn cross_field(programm: &String) -> i32 {
+//     let mut current = Points::R;
+//     let mut res = 0;
+//     for point in programm.trim().bytes() {
+//         let next = Points::try_from(point)
+//             .unwrap_or_else(|_| panic!("Неизвестный символ в файле: {}", point as char));
+//         res += Points::step(&current, &next);
+//         current = next;
+//     }
+//     res
+// }
