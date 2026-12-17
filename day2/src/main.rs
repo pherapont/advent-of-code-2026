@@ -44,8 +44,23 @@ fn main() {
     let programm = fs::read_to_string(FILE_NAME).expect("Can't read file.");
     // let res1 = cross_field(&programm);
 
-    let mut commads_hash: HashMap<Points, i32> = HashMap::new();
-    let command_map = vec![
+    let res2 = optimal_programm(&programm);
+
+    println!("res2: {res2}");
+}
+
+fn optimal_programm(programm: &str) -> i32 {
+    // Массив на 6 элементов вместо HashMap (0 аллокаций в куче)
+    let mut counts = [0i32; 6];
+
+    for point in programm.trim().bytes() {
+        let next = Points::try_from(point)
+            .unwrap_or_else(|_| panic!("Неизвестный символ в файле: {}", point as char));
+        counts[next as usize] += 1;
+    }
+
+    // Статический массив вместо vec![]
+    const ORDER: [Points; 6] = [
         Points::R,
         Points::V,
         Points::B,
@@ -54,34 +69,64 @@ fn main() {
         Points::O,
     ];
 
-    for point in programm.trim().bytes() {
-        let next = Points::try_from(point)
-            .unwrap_or_else(|_| panic!("Неизвестный символ в файле: {}", point as char));
-        let command = commads_hash.entry(next).or_insert(0);
-        *command += 1;
-    }
+    let mut res = 0;
+    let mut prev = Points::R;
 
-    println!("{commads_hash:?}");
-
-    let mut res2 = 0;
-    let mut com_prev = Points::R;
-    for command in &command_map {
-        let num = commads_hash.get(command);
-        match num {
-            Some(num) => res2 += (num - 1) * 6,
-            None => continue,
-        }
-        if *command != Points::R {
-            res2 += Points::jump(command, &com_prev);
+    for command in ORDER {
+        let count = counts[command as usize];
+        if count == 0 {
+            continue;
         }
 
-        println!("Step: {command:?} -- res {res2}");
+        res += (count - 1) * 6;
+        if command != Points::R {
+            res += Points::jump(&command, &prev);
+        }
 
-        com_prev = *command;
+        prev = command;
     }
 
-    println!("res2: {res2}");
+    res
 }
+
+// fn optimal_programm(programm: String) -> i32 {
+//     let mut commads_hash: HashMap<Points, i32> = HashMap::new();
+//     let command_map = vec![
+//         Points::R,
+//         Points::V,
+//         Points::B,
+//         Points::G,
+//         Points::Y,
+//         Points::O,
+//     ];
+//
+//     for point in programm.trim().bytes() {
+//         let next = Points::try_from(point)
+//             .unwrap_or_else(|_| panic!("Неизвестный символ в файле: {}", point as char));
+//         let command = commads_hash.entry(next).or_insert(0);
+//         *command += 1;
+//     }
+//
+//     println!("{commads_hash:?}");
+//
+//     let mut res2 = 0;
+//     let mut com_prev = Points::R;
+//     for command in &command_map {
+//         let num = commads_hash.get(command);
+//         match num {
+//             Some(num) => res2 += (num - 1) * 6,
+//             None => continue,
+//         }
+//         if *command != Points::R {
+//             res2 += Points::jump(command, &com_prev);
+//         }
+//
+//         println!("Step: {command:?} -- res {res2}");
+//
+//         com_prev = *command;
+//     }
+//     res2
+// }
 
 // fn cross_field(programm: &String) -> i32 {
 //     let mut current = Points::R;
