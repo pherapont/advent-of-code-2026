@@ -6,5 +6,5 @@ fn main() {
     forest.set(0, 4, Cell::Tree);
     forest.set(4, 0, Cell::Tree);
     forest.set(4, 4, Cell::Tree);
-    println!("{forest:?}");
+    forest.print();
 }

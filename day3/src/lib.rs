@@ -1,3 +1,5 @@
+use std::cell;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Cell {
     Empty,
@@ -11,8 +13,6 @@ pub struct Forest {
     cells: Vec<Cell>,
 }
 
-// TODO create function print_forest(forest: Forest)
-// 
 impl Forest {
     pub fn new(width: usize, hight: usize, default: Cell) -> Self {
         Self {
@@ -33,6 +33,24 @@ impl Forest {
     pub fn set(&mut self, x: usize, y: usize, cell: Cell) {
         if x < self.width && y < self.hight {
             self.cells[y * self.width + x] = cell;
+        }
+    }
+
+    pub fn print(&self) {
+        for (pos, &cell) in self.cells.iter().enumerate() {
+            if (pos + 1) % self.width == 0 {
+                if cell == Cell::Empty {
+                    println!(".");
+                } else {
+                    println!("#");
+                }
+            } else {
+                if cell == Cell::Empty {
+                    print!(".");
+                } else {
+                    print!("#");
+                }
+            }
         }
     }
 }
