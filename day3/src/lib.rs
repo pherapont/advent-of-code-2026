@@ -1,5 +1,3 @@
-use std::cell;
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Cell {
     Empty,
@@ -36,6 +34,28 @@ impl Forest {
         }
     }
 
+    pub fn has_square_in(&self, x0: usize, y0: usize, length: usize) -> bool {
+        let Some(cell_01) = self.get(x0 + length - 1, y0) else {
+            return false;
+        };
+        let Some(cell_10) = self.get(x0, y0 + length - 1) else {
+            return false;
+        };
+        let Some(cell_11) = self.get(x0 + length - 1, y0 + length - 1) else {
+            return false;
+        };
+        (cell_01 == Cell::Tree) && (cell_10 == Cell::Tree) && (cell_11 == Cell::Tree)
+    }
+
+    // TODO организовать алгоритм поиска полей в одномерном массиве
+    // которые соответствуют ряду и столбцу двумерного
+    // Полученные результаты (длина стороны квадрата) сохранить
+    // в HashSet чтобы избежать дублирования и соответственно
+    // удвоения количества квадратов
+    pub fn search_squares(&self) -> u32 {
+        0
+    }
+
     pub fn print(&self) {
         for (pos, &cell) in self.cells.iter().enumerate() {
             if (pos + 1) % self.width == 0 {
@@ -66,11 +86,44 @@ mod tests {
         forest.set(0, 4, Cell::Tree);
         forest.set(4, 0, Cell::Tree);
         forest.set(4, 4, Cell::Tree);
+        assert!(forest.has_square_in(0, 0, 5));
+    }
+    #[test]
+    fn not_square_1() {
+        let mut forest = Forest::new(5, 5, Cell::Empty);
+        forest.set(0, 0, Cell::Tree);
+        forest.set(0, 4, Cell::Tree);
+        forest.set(4, 0, Cell::Tree);
+        assert!(!forest.has_square_in(0, 0, 5));
+    }
+    #[test]
+    fn too_small_field_for_square_1() {
+        let mut forest = Forest::new(4, 5, Cell::Empty);
+        forest.set(0, 0, Cell::Tree);
+        forest.set(0, 4, Cell::Tree);
+        forest.set(3, 0, Cell::Tree);
+        forest.set(3, 4, Cell::Tree);
+
+        assert!(!forest.has_square_in(0, 0, 5));
+    }
+
+    // #.#.#
+    // .....
+    // #.#.#
+    // .....
+    // #.#.#
+    #[test]
+    fn search_5_squares() {
+        let mut forest = Forest::new(5, 5, Cell::Empty);
+        forest.set(0, 0, Cell::Tree);
+        forest.set(0, 2, Cell::Tree);
+        forest.set(0, 4, Cell::Tree);
+        forest.set(2, 0, Cell::Tree);
+        forest.set(2, 2, Cell::Tree);
+        forest.set(2, 4, Cell::Tree);
+        forest.set(4, 0, Cell::Tree);
+        forest.set(4, 2, Cell::Tree);
+        forest.set(4, 4, Cell::Tree);
+        assert_eq!(forest.search_squares(), 5);
     }
 }
-
-// #...#
-// .....
-// .....
-// .....
-// #...#
