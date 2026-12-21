@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Cell {
     Empty,
@@ -53,6 +55,19 @@ impl Forest {
     // в HashSet чтобы избежать дублирования и соответственно
     // удвоения количества квадратов
     pub fn search_squares(&self) -> u32 {
+        let mut candidats: HashSet<usize> = HashSet::new();
+        for (pos, &cell) in self.cells.iter().enumerate() {
+            if cell == Cell::Tree {
+                candidats.clear();
+                let row = pos / self.width;
+                let end_of_row = (row + 1) * self.width;
+                let col = pos % self.width;
+                println!(
+                    "Cell in row: {row}, column: {col}. End of row: {}",
+                    end_of_row - 1
+                );
+            }
+        }
         0
     }
 
