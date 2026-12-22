@@ -49,26 +49,39 @@ impl Forest {
         (cell_01 == Cell::Tree) && (cell_10 == Cell::Tree) && (cell_11 == Cell::Tree)
     }
 
-    // TODO организовать алгоритм поиска полей в одномерном массиве
-    // которые соответствуют ряду и столбцу двумерного
-    // Полученные результаты (длина стороны квадрата) сохранить
-    // в HashSet чтобы избежать дублирования и соответственно
-    // удвоения количества квадратов
     pub fn search_squares(&self) -> u32 {
+        let mut res: u32 = 0;
         let mut candidats: HashSet<usize> = HashSet::new();
         for (pos, &cell) in self.cells.iter().enumerate() {
-            if cell == Cell::Tree {
-                candidats.clear();
-                let row = pos / self.width;
-                let end_of_row = (row + 1) * self.width;
-                let col = pos % self.width;
-                println!(
-                    "Cell in row: {row}, column: {col}. End of row: {}",
-                    end_of_row - 1
-                );
+            let row = pos / self.width;
+            let end_of_row = (row + 1) * self.width - 1;
+            let col = pos % self.width;
+            if cell == Cell::Empty || pos == end_of_row {
+                continue;
+            }
+            if pos == self.cells.len() - self.width {
+                break;
+            }
+            candidats.clear();
+            for idx in (pos + 1)..=end_of_row {
+                if self.cells[idx] == Cell::Tree {
+                    candidats.insert(idx - pos);
+                }
+            }
+            for idx in ((pos + self.width)..self.cells.len()).step_by(self.width) {
+                if self.cells[idx] == Cell::Tree {
+                    candidats.insert((idx - pos) / self.width);
+                }
+            }
+            println!("Cell: {pos} has candidats {candidats:?}");
+            for &candidat in &candidats {
+                if self.has_square_in(col, row, candidat) {
+                    res = res + 1;
+                }
             }
         }
-        0
+        println!("res: {res}");
+        res
     }
 
     pub fn print(&self) {
