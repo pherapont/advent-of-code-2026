@@ -73,7 +73,6 @@ impl Forest {
                     candidats.insert((idx - pos) / self.width);
                 }
             }
-            println!("Cell: {pos} has candidats {candidats:?}");
             for &candidat in &candidats {
                 if self.has_square_in(col, row, candidat) {
                     res = res + 1;
