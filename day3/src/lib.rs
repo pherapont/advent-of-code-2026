@@ -37,13 +37,13 @@ impl Forest {
     }
 
     pub fn has_square_in(&self, x0: usize, y0: usize, length: usize) -> bool {
-        let Some(cell_01) = self.get(x0 + length - 1, y0) else {
+        let Some(cell_01) = self.get(x0 + length, y0) else {
             return false;
         };
-        let Some(cell_10) = self.get(x0, y0 + length - 1) else {
+        let Some(cell_10) = self.get(x0, y0 + length) else {
             return false;
         };
-        let Some(cell_11) = self.get(x0 + length - 1, y0 + length - 1) else {
+        let Some(cell_11) = self.get(x0 + length, y0 + length) else {
             return false;
         };
         (cell_01 == Cell::Tree) && (cell_10 == Cell::Tree) && (cell_11 == Cell::Tree)
@@ -114,7 +114,7 @@ mod tests {
         forest.set(0, 4, Cell::Tree);
         forest.set(4, 0, Cell::Tree);
         forest.set(4, 4, Cell::Tree);
-        assert!(forest.has_square_in(0, 0, 5));
+        assert!(forest.has_square_in(0, 0, 4));
     }
     #[test]
     fn not_square_1() {

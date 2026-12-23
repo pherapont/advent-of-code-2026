@@ -12,5 +12,4 @@ fn main() {
     forest.set(4, 2, Cell::Tree);
     forest.set(4, 4, Cell::Tree);
     forest.print();
-    forest.search_squares();
 }
