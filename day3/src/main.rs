@@ -2,7 +2,7 @@ use day3::{Cell, Forest};
 use std::fs;
 use std::io;
 
-const FILE_NAME: &str = "data/input.txt";
+const FILE_NAME: &str = "data/test_input.txt";
 
 fn main() -> io::Result<()> {
     let input = fs::read_to_string(FILE_NAME)?;

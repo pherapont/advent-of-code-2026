@@ -52,6 +52,7 @@ impl Forest {
     pub fn search_squares(&self) -> u32 {
         let mut res: u32 = 0;
         let mut candidats: HashSet<usize> = HashSet::new();
+        let mut tilted_candidats: HashSet<(usize, usize)> = HashSet::new();
         for (pos, &cell) in self.cells.iter().enumerate() {
             let row = pos / self.width;
             let end_of_row = (row + 1) * self.width - 1;
@@ -63,24 +64,55 @@ impl Forest {
                 break;
             }
             candidats.clear();
-            for idx in (pos + 1)..=end_of_row {
-                if self.cells[idx] == Cell::Tree {
-                    candidats.insert(idx - pos);
-                }
-            }
-            for idx in ((pos + self.width)..self.cells.len()).step_by(self.width) {
-                if self.cells[idx] == Cell::Tree {
-                    candidats.insert((idx - pos) / self.width);
-                }
-            }
+            self.search_direct_candidats(&mut candidats, pos, end_of_row);
             for &candidat in &candidats {
                 if self.has_square_in(col, row, candidat) {
+                    res = res + 1;
+                }
+            }
+            tilted_candidats.clear();
+            self.search_tilted_candidates(&mut tilted_candidats, pos, end_of_row);
+            for &candidat in &tilted_candidats {
+                if self.has_tilted_square_in(col, row, candidat) {
                     res = res + 1;
                 }
             }
         }
         println!("res: {res}");
         res
+    }
+
+    // TODO реализовать два метода
+
+    fn search_tilted_candidates(
+        &self,
+        candidats: &mut HashSet<(usize, usize)>,
+        pos: usize,
+        end_of_row: usize,
+    ) {
+        todo!()
+    }
+
+    fn has_tilted_square_in(&self, col: usize, row: usize, candidat: (usize, usize)) -> bool {
+        todo!()
+    }
+
+    fn search_direct_candidats(
+        &self,
+        candidats: &mut HashSet<usize>,
+        pos: usize,
+        end_of_row: usize,
+    ) {
+        for idx in (pos + 1)..=end_of_row {
+            if self.cells[idx] == Cell::Tree {
+                candidats.insert(idx - pos);
+            }
+        }
+        for idx in ((pos + self.width)..self.cells.len()).step_by(self.width) {
+            if self.cells[idx] == Cell::Tree {
+                candidats.insert((idx - pos) / self.width);
+            }
+        }
     }
 
     pub fn print(&self) {
