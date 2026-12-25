@@ -36,19 +36,6 @@ impl Forest {
         }
     }
 
-    pub fn has_square_in(&self, x0: usize, y0: usize, length: usize) -> bool {
-        let Some(cell_01) = self.get(x0 + length, y0) else {
-            return false;
-        };
-        let Some(cell_10) = self.get(x0, y0 + length) else {
-            return false;
-        };
-        let Some(cell_11) = self.get(x0 + length, y0 + length) else {
-            return false;
-        };
-        (cell_01 == Cell::Tree) && (cell_10 == Cell::Tree) && (cell_11 == Cell::Tree)
-    }
-
     pub fn search_squares(&self) -> u32 {
         let mut res: u32 = 0;
         let mut candidats: HashSet<usize> = HashSet::new();
@@ -66,7 +53,7 @@ impl Forest {
             candidats.clear();
             self.search_direct_candidats(&mut candidats, pos, end_of_row);
             for &candidat in &candidats {
-                if self.has_square_in(col, row, candidat) {
+                if self.has_direct_square_in(col, row, candidat) {
                     res = res + 1;
                 }
             }
@@ -82,7 +69,7 @@ impl Forest {
         res
     }
 
-    // TODO реализовать два метода
+    // TODO write tests for <fn search_tilted_candidates>
 
     fn search_tilted_candidates(
         &self,
@@ -90,7 +77,18 @@ impl Forest {
         pos: usize,
         end_of_row: usize,
     ) {
-        todo!()
+        let row = pos % self.width;
+        let last_row = self.cells.len() / self.width;
+        for idx_row in (pos + 1)..=end_of_row {
+            for idx_col in (row + 1)..=last_row {
+                let Some(cell) = self.get(idx_row, idx_col) else {
+                    continue;
+                };
+                if cell == Cell::Tree {
+                    candidats.insert((idx_row, idx_col));
+                }
+            }
+        }
     }
 
     fn has_tilted_square_in(&self, col: usize, row: usize, candidat: (usize, usize)) -> bool {
@@ -113,6 +111,19 @@ impl Forest {
                 candidats.insert((idx - pos) / self.width);
             }
         }
+    }
+
+    pub fn has_direct_square_in(&self, x0: usize, y0: usize, length: usize) -> bool {
+        let Some(cell_01) = self.get(x0 + length, y0) else {
+            return false;
+        };
+        let Some(cell_10) = self.get(x0, y0 + length) else {
+            return false;
+        };
+        let Some(cell_11) = self.get(x0 + length, y0 + length) else {
+            return false;
+        };
+        (cell_01 == Cell::Tree) && (cell_10 == Cell::Tree) && (cell_11 == Cell::Tree)
     }
 
     pub fn print(&self) {
@@ -145,7 +156,7 @@ mod tests {
         forest.set(0, 4, Cell::Tree);
         forest.set(4, 0, Cell::Tree);
         forest.set(4, 4, Cell::Tree);
-        assert!(forest.has_square_in(0, 0, 4));
+        assert!(forest.has_direct_square_in(0, 0, 4));
     }
     #[test]
     fn not_square_1() {
@@ -153,7 +164,7 @@ mod tests {
         forest.set(0, 0, Cell::Tree);
         forest.set(0, 4, Cell::Tree);
         forest.set(4, 0, Cell::Tree);
-        assert!(!forest.has_square_in(0, 0, 5));
+        assert!(!forest.has_direct_square_in(0, 0, 5));
     }
     #[test]
     fn too_small_field_for_square_1() {
@@ -163,7 +174,7 @@ mod tests {
         forest.set(3, 0, Cell::Tree);
         forest.set(3, 4, Cell::Tree);
 
-        assert!(!forest.has_square_in(0, 0, 5));
+        assert!(!forest.has_direct_square_in(0, 0, 5));
     }
 
     // #.#.#
