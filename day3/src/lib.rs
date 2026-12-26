@@ -71,7 +71,7 @@ impl Forest {
 
     // TODO write tests for <fn search_tilted_candidates>
 
-    fn search_tilted_candidates(
+    pub fn search_tilted_candidates(
         &self,
         candidats: &mut HashSet<(usize, usize)>,
         pos: usize,
